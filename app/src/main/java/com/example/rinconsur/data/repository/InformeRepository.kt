@@ -1,16 +1,16 @@
 package com.example.rinconsur.data.repository
 
-import com.example.rinconsur.data.model.Informe
+import com.example.rinconsur.data.model.InformeDto
 import com.example.rinconsur.data.remote.RetrofitInstance
 
 open class InformeRepository {
-    suspend fun getInformes(): List<Informe> = RetrofitInstance.api.getInformes()
+    suspend fun getInformes(): List<InformeDto> = RetrofitInstance.api.getInformes()
 
-    suspend fun getInforme(id: Long): Informe = RetrofitInstance.api.getInforme(id)
+    suspend fun getInforme(id: Long): InformeDto = RetrofitInstance.api.getInforme(id)
 
-    suspend fun createInforme(informe: Informe): Informe = RetrofitInstance.api.createInforme(informe)
+    suspend fun createInforme(informe: InformeDto): InformeDto = RetrofitInstance.api.createInforme(informe)
 
-    suspend fun updateInforme(id: Long, informe: Informe): Informe =
+    suspend fun updateInforme(id: Long, informe: InformeDto): InformeDto =
         RetrofitInstance.api.updateInforme(id, informe)
 
     suspend fun deleteInforme(id: Long): Boolean = RetrofitInstance.api.deleteInforme(id).isSuccessful
@@ -24,10 +24,10 @@ open class InformeRepository {
         probadoresUsados: Int,
         excesosTiempo: Int,
         personasIngresaron: Int
-    ): Informe {
+    ): InformeDto {
         val unificado = maxOf(probadoresUsados, personasIngresaron)
         return createInforme(
-            Informe(
+            InformeDto(
                 usuario = usuario,
                 nombreTrabajador = nombreTrabajador,
                 tienda = tienda,

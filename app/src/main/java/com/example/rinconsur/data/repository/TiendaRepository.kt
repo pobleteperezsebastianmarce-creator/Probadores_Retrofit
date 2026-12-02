@@ -1,23 +1,23 @@
 package com.example.rinconsur.data.repository
 
-import com.example.rinconsur.data.model.Tienda
+import com.example.rinconsur.data.model.TiendaDto
 import com.example.rinconsur.data.remote.RetrofitInstance
 
 open class TiendaRepository {
-    suspend fun getTiendas(): List<Tienda> = RetrofitInstance.api.getTiendas()
+    suspend fun getTiendas(): List<TiendaDto> = RetrofitInstance.api.getTiendas()
 
-    suspend fun getTienda(id: Long): Tienda = RetrofitInstance.api.getTienda(id)
+    suspend fun getTienda(id: Long): TiendaDto = RetrofitInstance.api.getTienda(id)
 
-    suspend fun createTienda(tienda: Tienda): Tienda = RetrofitInstance.api.createTienda(tienda)
+    suspend fun createTienda(tienda: TiendaDto): TiendaDto = RetrofitInstance.api.createTienda(tienda)
 
-    suspend fun updateTienda(id: Long, tienda: Tienda): Tienda =
+    suspend fun updateTienda(id: Long, tienda: TiendaDto): TiendaDto =
         RetrofitInstance.api.updateTienda(id, tienda)
 
     suspend fun deleteTienda(id: Long): Boolean = RetrofitInstance.api.deleteTienda(id).isSuccessful
 
-    suspend fun publicar(nombre: String, categoria: String, tieneProbadores: Boolean): Tienda =
+    suspend fun publicar(nombre: String, categoria: String, tieneProbadores: Boolean): TiendaDto =
         createTienda(
-            Tienda(
+            TiendaDto(
                 nombre = nombre,
                 categoria = categoria,
                 tieneProbadores = tieneProbadores
@@ -29,9 +29,9 @@ open class TiendaRepository {
         nombre: String,
         categoria: String,
         tieneProbadores: Boolean
-    ): Tienda {
+    ): TiendaDto {
         val existente = getTiendas().firstOrNull { it.nombre.equals(nombreOriginal, ignoreCase = true) }
-        val cuerpo = Tienda(
+        val cuerpo = TiendaDto(
             id = existente?.id,
             nombre = nombre,
             categoria = categoria,

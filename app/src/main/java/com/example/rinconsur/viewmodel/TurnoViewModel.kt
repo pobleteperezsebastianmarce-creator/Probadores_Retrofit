@@ -18,7 +18,7 @@ import androidx.core.content.ContextCompat
 import androidx.lifecycle.AndroidViewModel
 import androidx.lifecycle.viewModelScope
 import com.example.rinconsur.R
-import com.example.rinconsur.data.model.UsoProbador
+import com.example.rinconsur.data.model.UsoProbadorDto
 import com.example.rinconsur.data.repository.InformeRepository as InformeApiRepository
 import com.example.rinconsur.data.repository.TiendaRepository as TiendaApiRepository
 import com.example.rinconsur.data.repository.TrabajadorRepository as TrabajadorApiRepository
@@ -313,7 +313,7 @@ class TurnoViewModel(application: Application) : AndroidViewModel(application) {
             viewModelScope.launch {
                 try {
                     usoProbadorApi.createUso(
-                        UsoProbador(
+                        UsoProbadorDto(
                             numeroProbador = numero,
                             usuario = usuarioStr,
                             tienda = tiendaStr,

@@ -1,6 +1,6 @@
 package com.example.rinconsur.data.model
 
-data class Trabajador(
+data class TrabajadorDto(
     val id: Long? = null,
     val nombre: String = "",
     val apellido: String = "",

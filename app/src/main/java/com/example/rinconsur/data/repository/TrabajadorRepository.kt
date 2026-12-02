@@ -1,17 +1,17 @@
 package com.example.rinconsur.data.repository
 
-import com.example.rinconsur.data.model.Trabajador
+import com.example.rinconsur.data.model.TrabajadorDto
 import com.example.rinconsur.data.remote.RetrofitInstance
 
 open class TrabajadorRepository {
-    suspend fun getTrabajadores(): List<Trabajador> = RetrofitInstance.api.getTrabajadores()
+    suspend fun getTrabajadores(): List<TrabajadorDto> = RetrofitInstance.api.getTrabajadores()
 
-    suspend fun getTrabajador(id: Long): Trabajador = RetrofitInstance.api.getTrabajador(id)
+    suspend fun getTrabajador(id: Long): TrabajadorDto = RetrofitInstance.api.getTrabajador(id)
 
-    suspend fun createTrabajador(trabajador: Trabajador): Trabajador =
+    suspend fun createTrabajador(trabajador: TrabajadorDto): TrabajadorDto =
         RetrofitInstance.api.createTrabajador(trabajador)
 
-    suspend fun updateTrabajador(id: Long, trabajador: Trabajador): Trabajador =
+    suspend fun updateTrabajador(id: Long, trabajador: TrabajadorDto): TrabajadorDto =
         RetrofitInstance.api.updateTrabajador(id, trabajador)
 
     suspend fun deleteTrabajador(id: Long): Boolean =
@@ -25,8 +25,8 @@ open class TrabajadorRepository {
         tienda: String,
         claveProvisoria: Boolean,
         rol: String
-    ): Trabajador = createTrabajador(
-        Trabajador(
+    ): TrabajadorDto = createTrabajador(
+        TrabajadorDto(
             nombre = nombre,
             apellido = apellido,
             usuario = usuario,
@@ -46,11 +46,11 @@ open class TrabajadorRepository {
         tienda: String,
         claveProvisoria: Boolean,
         rol: String
-    ): Trabajador {
+    ): TrabajadorDto {
         val existente = getTrabajadores().firstOrNull {
             it.usuario.equals(usuarioOriginal, ignoreCase = true)
         }
-        val cuerpo = Trabajador(
+        val cuerpo = TrabajadorDto(
             id = existente?.id,
             nombre = nombre,
             apellido = apellido,
@@ -64,7 +64,7 @@ open class TrabajadorRepository {
         return if (id != null) updateTrabajador(id, cuerpo) else createTrabajador(cuerpo)
     }
 
-    suspend fun actualizarClave(usuario: String, nuevaClave: String): Trabajador? {
+    suspend fun actualizarClave(usuario: String, nuevaClave: String): TrabajadorDto? {
         val existente = getTrabajadores().firstOrNull {
             it.usuario.equals(usuario, ignoreCase = true)
         } ?: return null

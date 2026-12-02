@@ -7,10 +7,10 @@ import android.widget.Toast
 import androidx.lifecycle.AndroidViewModel
 import androidx.lifecycle.viewModelScope
 import com.example.rinconsur.R
-import com.example.rinconsur.data.model.Informe
-import com.example.rinconsur.data.model.Tienda
-import com.example.rinconsur.data.model.UsoProbador
-import com.example.rinconsur.data.model.Trabajador as TrabajadorRemoto
+import com.example.rinconsur.data.model.InformeDto
+import com.example.rinconsur.data.model.TiendaDto
+import com.example.rinconsur.data.model.TrabajadorDto
+import com.example.rinconsur.data.model.UsoProbadorDto
 import com.example.rinconsur.data.repository.InformeRepository as InformeApiRepository
 import com.example.rinconsur.data.repository.TiendaRepository as TiendaApiRepository
 import com.example.rinconsur.data.repository.TrabajadorRepository as TrabajadorApiRepository
@@ -90,7 +90,7 @@ data class AdminUiState(
     val busquedaTienda: String = "",
     val aviso: AvisoAdmin? = null,
     val trabajadorAEliminar: Trabajador? = null,
-    val tiendaAEliminar: Tienda? = null,
+    val tiendaAEliminar: TiendaDto? = null,
 
     // Edición Trabajador / Admin
     val trabajadorAEditar: Trabajador? = null,
@@ -106,17 +106,17 @@ data class AdminUiState(
     val errorClaveEdit: String? = null,
 
     // Edición Tienda
-    val tiendaAEditar: Tienda? = null,
+    val tiendaAEditar: TiendaDto? = null,
     val nombreTiendaEdit: String = "",
     val categoriaTiendaEdit: String = "Vestuario",
     val tieneProbadoresTiendaEdit: Boolean = false,
     val errorNombreTiendaEdit: String? = null,
 
     // Historial de uso de probadores en tiempo real
-    val usosProbadores: List<UsoProbador> = emptyList(),
+    val usosProbadores: List<UsoProbadorDto> = emptyList(),
 
     // Informes y Filtros
-    val informes: List<Informe> = emptyList(),
+    val informes: List<InformeDto> = emptyList(),
     val filtroTiendaInforme: String = "Todas",
     val filtroTrabajadorInforme: String = "Todos",
     val filtroRangoFecha: RangoFechaFiltro = RangoFechaFiltro.TODOS,
@@ -124,7 +124,7 @@ data class AdminUiState(
 
     // Listas
     val trabajadores: List<Trabajador> = emptyList(),
-    val tiendas: List<Tienda> = emptyList(),
+    val tiendas: List<TiendaDto> = emptyList(),
     val categoriasDisponibles: List<String> = listOf(
         "Vestuario",
         "Calzado",
@@ -135,7 +135,7 @@ data class AdminUiState(
         "General"
     )
 ) {
-    val usosProbadoresFiltrados: List<UsoProbador>
+    val usosProbadoresFiltrados: List<UsoProbadorDto>
         get() {
             return if (filtroTiendaInforme == "Todas") {
                 usosProbadores
@@ -179,7 +179,7 @@ data class AdminUiState(
             }
         }
 
-    val tiendasFiltradas: List<Tienda>
+    val tiendasFiltradas: List<TiendaDto>
         get() {
             val q = busquedaTienda.trim()
             if (q.isBlank()) return tiendas
@@ -203,7 +203,7 @@ data class AdminUiState(
                 }
             }.distinct()
 
-    val informesFiltrados: List<Informe>
+    val informesFiltrados: List<InformeDto>
         get() {
             return informes.filter { inf ->
                 val coincideTienda = filtroTiendaInforme == "Todas" || inf.tienda.equals(filtroTiendaInforme, ignoreCase = true)
@@ -563,7 +563,7 @@ class AdminViewModel(application: Application) : AndroidViewModel(application) {
         }
     }
 
-    fun eliminarTienda(tienda: Tienda) {
+    fun eliminarTienda(tienda: TiendaDto) {
         _estado.update {
             it.copy(
                 aviso = AvisoAdmin.CONFIRMAR_ELIMINAR_TIENDA,
@@ -699,7 +699,7 @@ class AdminViewModel(application: Application) : AndroidViewModel(application) {
     }
 
     // Handlers Edición Tienda
-    fun onAbrirEditarTienda(tienda: Tienda) {
+    fun onAbrirEditarTienda(tienda: TiendaDto) {
         _estado.update {
             it.copy(
                 tiendaAEditar = tienda,
@@ -762,7 +762,7 @@ class AdminViewModel(application: Application) : AndroidViewModel(application) {
     }
 }
 
-private fun TrabajadorRemoto.aCuenta(): Trabajador = Trabajador(
+private fun TrabajadorDto.aCuenta(): Trabajador = Trabajador(
     id = id ?: 0L,
     nombre = nombre,
     apellido = apellido,

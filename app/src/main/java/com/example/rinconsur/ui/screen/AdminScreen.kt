@@ -21,7 +21,7 @@ import androidx.compose.material.icons.filled.Delete
 import androidx.compose.material.icons.filled.Edit
 import androidx.compose.material.icons.filled.Close
 import androidx.compose.material.icons.filled.Search
-import com.example.rinconsur.data.model.UsoProbador
+import com.example.rinconsur.data.model.UsoProbadorDto
 import com.example.rinconsur.model.Trabajador
 import com.example.rinconsur.model.formatoTiempo
 import com.example.rinconsur.viewmodel.UsoProbadorAgrupado
@@ -68,7 +68,7 @@ import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import com.example.rinconsur.R
-import com.example.rinconsur.data.model.Informe
+import com.example.rinconsur.data.model.InformeDto
 import com.example.rinconsur.ui.theme.Blanco
 import com.example.rinconsur.ui.theme.BordeSuave
 import com.example.rinconsur.ui.theme.TextoOscuro
@@ -939,7 +939,7 @@ private fun TabInformesTurnos(
         }
 
         val lista = estado.informesFiltrados
-        var informeSeleccionado by remember { mutableStateOf<Informe?>(null) }
+        var informeSeleccionado by remember { mutableStateOf<InformeDto?>(null) }
 
         if (lista.isEmpty()) {
             Text(
@@ -1082,7 +1082,7 @@ private fun ItemMetricaTotal(titulo: String, valor: String) {
 }
 
 @Composable
-private fun TarjetaInformeAdmin(informe: Informe, onClick: () -> Unit) {
+private fun TarjetaInformeAdmin(informe: InformeDto, onClick: () -> Unit) {
     val formatoFecha = SimpleDateFormat("dd/MM/yyyy HH:mm", Locale.getDefault())
     val fechaTexto = formatoFecha.format(Date(informe.fechaMillis))
 
@@ -1263,7 +1263,7 @@ private fun CampoAdmin(
 }
 
 @Composable
-private fun TarjetaUsoProbador(uso: UsoProbador) {
+private fun TarjetaUsoProbador(uso: UsoProbadorDto) {
     val formatoFecha = SimpleDateFormat("dd/MM/yyyy HH:mm:ss", Locale.getDefault())
     val fechaTexto = formatoFecha.format(Date(uso.fechaMillis))
     val duracionTexto = formatoTiempo(uso.duracionMillis)
@@ -1546,10 +1546,10 @@ private fun DialogoEditarTienda(
 }
 
 private fun obtenerUsosDelInforme(
-    informe: Informe,
-    todosLosInformes: List<Informe>,
-    usosProbadores: List<UsoProbador>
-): List<UsoProbador> {
+    informe: InformeDto,
+    todosLosInformes: List<InformeDto>,
+    usosProbadores: List<UsoProbadorDto>
+): List<UsoProbadorDto> {
     val informesAnteriores = todosLosInformes.filter { inf ->
         inf.id != informe.id &&
                 inf.usuario.equals(informe.usuario, ignoreCase = true) &&
@@ -1580,9 +1580,9 @@ private fun obtenerUsosDelInforme(
 
 @Composable
 private fun DialogoDetalleInforme(
-    informe: Informe,
-    todosLosInformes: List<Informe>,
-    usosProbadores: List<UsoProbador>,
+    informe: InformeDto,
+    todosLosInformes: List<InformeDto>,
+    usosProbadores: List<UsoProbadorDto>,
     onDismiss: () -> Unit
 ) {
     val formatoFecha = SimpleDateFormat("dd/MM/yyyy HH:mm", Locale.getDefault())
@@ -1683,7 +1683,7 @@ private fun DialogoDetalleInforme(
 }
 
 @Composable
-private fun TarjetaUsoProbadorCompacta(uso: UsoProbador) {
+private fun TarjetaUsoProbadorCompacta(uso: UsoProbadorDto) {
     val formatoHora = SimpleDateFormat("HH:mm:ss", Locale.getDefault())
     val horaTexto = formatoHora.format(Date(uso.fechaMillis))
     val duracionTexto = formatoTiempo(uso.duracionMillis)
