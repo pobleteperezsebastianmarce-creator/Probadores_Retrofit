@@ -25,7 +25,7 @@ open class InformeRepository {
         excesosTiempo: Int,
         personasIngresaron: Int
     ): InformeDto {
-        val unificado = maxOf(probadoresUsados, personasIngresaron)
+        val unificado = unificarConteo(probadoresUsados, personasIngresaron)
         return createInforme(
             InformeDto(
                 usuario = usuario,
@@ -39,4 +39,7 @@ open class InformeRepository {
             )
         )
     }
+
+    fun unificarConteo(probadoresUsados: Int, personasIngresaron: Int): Int =
+        maxOf(probadoresUsados, personasIngresaron)
 }

@@ -29,6 +29,8 @@ import com.example.rinconsur.model.Informe
 import com.example.rinconsur.model.ResumenCierre
 import com.example.rinconsur.model.resumenCierre
 import com.example.rinconsur.model.LIMITE_USO_MILLIS
+import com.example.rinconsur.model.RelojTurno
+import com.example.rinconsur.model.Validaciones
 import com.example.rinconsur.model.MAX_PROBADORES
 import com.example.rinconsur.model.MAX_PRENDAS
 import com.example.rinconsur.model.MIN_PRENDAS
@@ -202,8 +204,12 @@ class TurnoViewModel(application: Application) : AndroidViewModel(application) {
     fun iniciarTurno(onListo: () -> Unit) {
         if (_estado.value.iniciando) return
         val actual = _estado.value
-        if (actual.tienda.isBlank()) {
-            _estado.update { it.copy(errorTienda = "Debes seleccionar una tienda obligatoriamente") }
+        val errorTienda = Validaciones.campoObligatorio(
+            actual.tienda,
+            "Debes seleccionar una tienda obligatoriamente"
+        )
+        if (errorTienda != null) {
+            _estado.update { it.copy(errorTienda = errorTienda) }
             return
         }
         _estado.update { it.copy(iniciando = true, mensajeSoporte = null, errorTienda = null) }
@@ -491,40 +497,33 @@ class TurnoViewModel(application: Application) : AndroidViewModel(application) {
     private fun tick() {
         val ahora = SystemClock.elapsedRealtime()
         val actual = _estado.value
+        val resultado = RelojTurno.evaluar(
+            ahora = ahora,
+            turnoActivo = actual.turnoActivo,
+            probadores = actual.probadores,
+            limiteMillis = LIMITE_USO_MILLIS
+        )
         if (!actual.turnoActivo) {
             _estado.update { it.copy(ahoraMillis = ahora) }
             return
         }
-        var excesosNuevos = 0
-        val rooms = actual.probadores.map { probador ->
-            val inicio = probador.inicioUsoMillis
-            if (probador.ocupado && inicio != null && !probador.alertaEnviada) {
-                val transcurrido = ahora - inicio
-                if (transcurrido >= LIMITE_USO_MILLIS) {
-                    excesosNuevos += 1
-                    notificarExceso(numero = probador.numero, transcurrido = transcurrido)
-                    vibrar()
-                    probador.copy(enExceso = true, alertaEnviada = true)
-                } else {
-                    probador
-                }
-            } else {
-                probador
-            }
+        resultado.excedidos.forEach { (numero, transcurrido) ->
+            notificarExceso(numero = numero, transcurrido = transcurrido)
+            vibrar()
         }
-        val excesos = actual.informeEnCurso.excesoTiempo + excesosNuevos
+        val excesos = actual.informeEnCurso.excesoTiempo + resultado.excesosNuevos
         val personas = actual.informeEnCurso.personasIngresaron
         _estado.update {
             it.copy(
                 ahoraMillis = ahora,
-                probadores = rooms,
+                probadores = resultado.probadores,
                 informeEnCurso = it.informeEnCurso.copy(
-                    excesoTiempo = it.informeEnCurso.excesoTiempo + excesosNuevos
+                    excesoTiempo = it.informeEnCurso.excesoTiempo + resultado.excesosNuevos
                 )
             )
         }
-        if (excesosNuevos > 0) {
-            persistirCurso(probadores = rooms, excesos = excesos, personas = personas)
+        if (resultado.excesosNuevos > 0) {
+            persistirCurso(probadores = resultado.probadores, excesos = excesos, personas = personas)
         }
     }
 

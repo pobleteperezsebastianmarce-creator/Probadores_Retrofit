@@ -18,6 +18,7 @@ import com.example.rinconsur.data.repository.UsoProbadorRepository as UsoProbado
 import com.example.rinconsur.model.ROL_ADMIN
 import com.example.rinconsur.model.ROL_TRABAJADOR
 import com.example.rinconsur.model.Trabajador
+import com.example.rinconsur.model.Validaciones
 import com.example.rinconsur.model.USUARIO_ADMIN
 import com.example.rinconsur.model.conTrabajadorInicial
 import com.example.rinconsur.model.generarUsuarioAuto
@@ -68,7 +69,6 @@ data class AdminUiState(
     val tabActual: AdminTab = AdminTab.USUARIOS,
     val usuarioAdminActual: String = "",
 
-    // Formulario Crear Usuario
     val nombreWorker: String = "",
     val apellidoWorker: String = "",
     val usuarioWorker: String = "",
@@ -81,7 +81,6 @@ data class AdminUiState(
     val errorClaveWorker: String? = null,
     val busquedaWorker: String = "",
 
-    // Formulario Agregar Tienda
     val nombreTienda: String = "",
     val categoriaTienda: String = "Vestuario",
     val errorNombreTienda: String? = null,
@@ -92,7 +91,6 @@ data class AdminUiState(
     val trabajadorAEliminar: Trabajador? = null,
     val tiendaAEliminar: TiendaDto? = null,
 
-    // Edición Trabajador / Admin
     val trabajadorAEditar: Trabajador? = null,
     val nombreEdit: String = "",
     val apellidoEdit: String = "",
@@ -105,24 +103,20 @@ data class AdminUiState(
     val errorUsuarioEdit: String? = null,
     val errorClaveEdit: String? = null,
 
-    // Edición Tienda
     val tiendaAEditar: TiendaDto? = null,
     val nombreTiendaEdit: String = "",
     val categoriaTiendaEdit: String = "Vestuario",
     val tieneProbadoresTiendaEdit: Boolean = false,
     val errorNombreTiendaEdit: String? = null,
 
-    // Historial de uso de probadores en tiempo real
     val usosProbadores: List<UsoProbadorDto> = emptyList(),
 
-    // Informes y Filtros
     val informes: List<InformeDto> = emptyList(),
     val filtroTiendaInforme: String = "Todas",
     val filtroTrabajadorInforme: String = "Todos",
     val filtroRangoFecha: RangoFechaFiltro = RangoFechaFiltro.TODOS,
     val filtroVentanaHoraria: VentanaHorariaFiltro = VentanaHorariaFiltro.TODO_EL_DIA,
 
-    // Listas
     val trabajadores: List<Trabajador> = emptyList(),
     val tiendas: List<TiendaDto> = emptyList(),
     val categoriasDisponibles: List<String> = listOf(
@@ -297,7 +291,6 @@ class AdminViewModel(application: Application) : AndroidViewModel(application) {
         _estado.update { it.copy(tabActual = tab) }
     }
 
-    // Handlers Búsqueda
     fun onBusquedaWorkerChange(valor: String) {
         _estado.update { it.copy(busquedaWorker = valor) }
     }
@@ -306,7 +299,6 @@ class AdminViewModel(application: Application) : AndroidViewModel(application) {
         _estado.update { it.copy(busquedaTienda = valor) }
     }
 
-    // Handlers Filtros Informes
     fun onFiltroTiendaInformeChange(valor: String) {
         _estado.update { it.copy(filtroTiendaInforme = valor) }
     }
@@ -323,7 +315,6 @@ class AdminViewModel(application: Application) : AndroidViewModel(application) {
         _estado.update { it.copy(filtroVentanaHoraria = ventana) }
     }
 
-    // Handlers Formulario Usuario
     fun onNombreWorkerChange(valor: String) {
         _estado.update { actual ->
             val autogerenado = if (!actual.usuarioEditadoManualmente) {
@@ -381,10 +372,10 @@ class AdminViewModel(application: Application) : AndroidViewModel(application) {
         val clave = actual.claveWorker.trim()
         val obligatorio = app.getString(R.string.error_campo_obligatorio)
 
-        val errNombre = if (nombre.isBlank()) obligatorio else null
-        val errApellido = if (apellido.isBlank()) obligatorio else null
-        val errUsuario = if (usuario.isBlank()) obligatorio else null
-        val errClave = if (clave.isBlank()) obligatorio else null
+        val errNombre = Validaciones.campoObligatorio(nombre, obligatorio)
+        val errApellido = Validaciones.campoObligatorio(apellido, obligatorio)
+        val errUsuario = Validaciones.campoObligatorio(usuario, obligatorio)
+        val errClave = Validaciones.campoObligatorio(clave, obligatorio)
 
         if (errNombre != null || errApellido != null || errUsuario != null || errClave != null) {
             _estado.update {
@@ -493,7 +484,6 @@ class AdminViewModel(application: Application) : AndroidViewModel(application) {
         _estado.update { it.copy(aviso = null) }
     }
 
-    // Handlers Formulario Tienda
     fun onNombreTiendaChange(valor: String) {
         _estado.update { it.copy(nombreTienda = valor, errorNombreTienda = null) }
     }
@@ -513,8 +503,8 @@ class AdminViewModel(application: Application) : AndroidViewModel(application) {
         val categoria = actual.categoriaTienda.trim()
         val obligatorio = app.getString(R.string.error_campo_obligatorio)
 
-        val errNombre = if (nombre.isBlank()) obligatorio else null
-        val errCat = if (categoria.isBlank()) obligatorio else null
+        val errNombre = Validaciones.campoObligatorio(nombre, obligatorio)
+        val errCat = Validaciones.campoObligatorio(categoria, obligatorio)
 
         if (errNombre != null || errCat != null) {
             _estado.update {
@@ -595,7 +585,6 @@ class AdminViewModel(application: Application) : AndroidViewModel(application) {
         }
     }
 
-    // Handlers Edición Trabajador
     fun onAbrirEditarTrabajador(trabajador: Trabajador) {
         _estado.update {
             it.copy(
@@ -652,10 +641,10 @@ class AdminViewModel(application: Application) : AndroidViewModel(application) {
         val app = getApplication<Application>()
         val obligatorio = app.getString(R.string.error_campo_obligatorio)
 
-        val errNom = if (nom.isBlank()) obligatorio else null
-        val errApe = if (ape.isBlank()) obligatorio else null
-        val errUsu = if (usu.isBlank()) obligatorio else null
-        val errCla = if (cla.isBlank()) obligatorio else null
+        val errNom = Validaciones.campoObligatorio(nom, obligatorio)
+        val errApe = Validaciones.campoObligatorio(ape, obligatorio)
+        val errUsu = Validaciones.campoObligatorio(usu, obligatorio)
+        val errCla = Validaciones.campoObligatorio(cla, obligatorio)
 
         if (errNom != null || errApe != null || errUsu != null || errCla != null) {
             _estado.update {
@@ -698,7 +687,6 @@ class AdminViewModel(application: Application) : AndroidViewModel(application) {
         }
     }
 
-    // Handlers Edición Tienda
     fun onAbrirEditarTienda(tienda: TiendaDto) {
         _estado.update {
             it.copy(
@@ -734,8 +722,12 @@ class AdminViewModel(application: Application) : AndroidViewModel(application) {
         val cat = actual.categoriaTiendaEdit.trim()
         val app = getApplication<Application>()
 
-        if (nom.isBlank()) {
-            _estado.update { it.copy(errorNombreTiendaEdit = app.getString(R.string.error_campo_obligatorio)) }
+        val errorNombre = Validaciones.campoObligatorio(
+            nom,
+            app.getString(R.string.error_campo_obligatorio)
+        )
+        if (errorNombre != null) {
+            _estado.update { it.copy(errorNombreTiendaEdit = errorNombre) }
             return
         }
 

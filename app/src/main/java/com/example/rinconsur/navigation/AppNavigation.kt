@@ -1,5 +1,8 @@
 package com.example.rinconsur.navigation
 
+import androidx.compose.animation.core.tween
+import androidx.compose.animation.fadeIn
+import androidx.compose.animation.fadeOut
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.size
@@ -67,7 +70,11 @@ fun AppNavigation() {
 
     NavHost(
         navController = navController,
-        startDestination = inicio
+        startDestination = inicio,
+        enterTransition = { fadeIn(animationSpec = tween(durationMillis = 280)) },
+        exitTransition = { fadeOut(animationSpec = tween(durationMillis = 180)) },
+        popEnterTransition = { fadeIn(animationSpec = tween(durationMillis = 280)) },
+        popExitTransition = { fadeOut(animationSpec = tween(durationMillis = 180)) }
         ) {
             composable(route = RUTA_SELECCION_ROL) {
                 SeleccionRolScreen(

@@ -10,6 +10,7 @@ import com.example.rinconsur.model.LoginErrores
 import com.example.rinconsur.model.LoginUiState
 import com.example.rinconsur.model.TRABAJADOR_INICIAL
 import com.example.rinconsur.model.Trabajador
+import com.example.rinconsur.model.Validaciones
 import com.example.rinconsur.model.USUARIO_ADMIN
 import com.example.rinconsur.model.esEmpleadoInicial
 import kotlinx.coroutines.flow.MutableStateFlow
@@ -56,8 +57,8 @@ class LoginViewModel(application: Application) : AndroidViewModel(application) {
         val clave = estadoActual.clave
         val obligatorio = app.getString(R.string.error_campo_obligatorio)
         val erroresVacios = LoginErrores(
-            usuario = if (usuario.isBlank()) obligatorio else null,
-            clave = if (clave.isBlank()) obligatorio else null
+            usuario = Validaciones.campoObligatorio(usuario, obligatorio),
+            clave = Validaciones.campoObligatorio(clave, obligatorio)
         )
         if (erroresVacios.usuario != null || erroresVacios.clave != null) {
             _estado.update {
@@ -107,8 +108,8 @@ class LoginViewModel(application: Application) : AndroidViewModel(application) {
         val clave = estadoActual.clave
         val obligatorio = app.getString(R.string.error_campo_obligatorio)
         val erroresVacios = LoginErrores(
-            usuario = if (usuario.isBlank()) obligatorio else null,
-            clave = if (clave.isBlank()) obligatorio else null
+            usuario = Validaciones.campoObligatorio(usuario, obligatorio),
+            clave = Validaciones.campoObligatorio(clave, obligatorio)
         )
         if (erroresVacios.usuario != null || erroresVacios.clave != null) {
             _estado.update {
@@ -162,18 +163,14 @@ class LoginViewModel(application: Application) : AndroidViewModel(application) {
         val app = getApplication<Application>()
         val nueva = actual.nuevaClave
         val confirmar = actual.confirmarClave
-        val obligatorio = app.getString(R.string.error_campo_obligatorio)
-
-        var errNueva = if (nueva.isBlank()) obligatorio else null
-        var errConfirmar = if (confirmar.isBlank()) obligatorio else null
-
-        if (errNueva == null && errConfirmar == null) {
-            if (nueva == actual.clave) {
-                errNueva = app.getString(R.string.error_clave_igual_provisoria)
-            } else if (nueva != confirmar) {
-                errConfirmar = app.getString(R.string.error_claves_no_coinciden)
-            }
-        }
+        val (errNueva, errConfirmar) = Validaciones.clavesNuevas(
+            nueva = nueva,
+            confirmar = confirmar,
+            claveActual = actual.clave,
+            obligatorio = app.getString(R.string.error_campo_obligatorio),
+            igualProvisoria = app.getString(R.string.error_clave_igual_provisoria),
+            noCoinciden = app.getString(R.string.error_claves_no_coinciden)
+        )
 
         if (errNueva != null || errConfirmar != null) {
             _estado.update {
