@@ -3,6 +3,7 @@
 ## Integrantes
 
 - Sebastián Poblete
+- Sebastián Almendra
 
 ## Endpoints
 
